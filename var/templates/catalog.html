@@ -1,0 +1,64 @@
+<!-- templates/products.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="cart-info">
+    <span>Товаров в корзине: <span id="cart-count">0</span></span>
+    <button id="clear-cart" class="btn btn-warning">Очистить корзину</button>
+</div>
+
+<div class="products-grid">
+    {% for item in products %}
+    <div class="product-card">
+        <a href="/product/{{item.id}}">
+            <img src={{item.poster}}>
+        </a>
+        <h3>{{item.title}}</h3>
+        <p>{{item.price}}$</p>
+            <div class="product-actions">
+                {% if item.quantity > 0 %}
+                    <div class="quantity-selector">
+                        <label>Количество:</label>
+                        <input type="number" id="quantity" value="1" min="1" max="{{ item.quantity }}">
+                    </div>
+                    <button class="btn btn-primary add-to-cart-btn" 
+                            data-product-id="{{ item.id }}">
+                        Добавить в корзину
+                    </button>
+                {% else %}
+                    <button class="btn btn-secondary" disabled>Нет в наличии</button>
+                {% endif %}
+            </div>
+        </img>
+    </div>
+    {% endfor %}
+    </div>
+</div>
+
+<!-- Подключаем скрипты -->
+<script src="/static/js/cookies.js"></script>
+<script src="/static/js/cart.js"></script>
+<script>
+    // Инициализация корзины при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function() {
+        window.cartManager = new CartManager();
+    });
+</script>
+<script>
+  const quantityInput = document.getElementById('quantity');
+
+  quantityInput.addEventListener('change', function() {
+    const max = parseInt(this.max);
+    const min = parseInt(this.min);
+    let value = parseInt(this.value) || min; // Если ввели не число, ставим min
+
+    if (value > max) {
+      value = max;
+    } else if (value < min) {
+      value = min;
+    }
+
+    this.value = value;
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+<!-- templates/product.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="product-page">
+    <!-- Хлебные крошки -->
+    <nav class="breadcrumb">
+        <a href="/">Главная</a> &gt;
+        <a href="/catalog">Каталог</a> &gt;
+        <span>{{ product.title }}</span>
+    </nav>
+
+    <div class="product-detail">
+        <div class="product-image">
+            <img src="{{ product.poster }}" alt="{{ product.title }}" onerror="this.onerror=null;this.src='/static/images/404.jpg';">
+        </div>
+        
+        <div class="product-info">
+            <h1>{{ product.title }}</h1>
+            
+            <div class="product-price">
+                <span class="price">{{ product.price }} руб.</span>
+                {% if product.quantity > 0 %}
+                    <span class="in-stock">✓ В наличии</span>
+                {% else %}
+                    <span class="out-of-stock">✗ Нет в наличии</span>
+                {% endif %}
+            </div>
+
+            <div class="product-actions">
+                {% if product.quantity > 0 %}
+                    <div class="quantity-selector">
+                        <label>Количество:</label>
+                        <input type="number" id="quantity" value="1" min="1" max="{{ product.quantity }}">
+                    </div>
+                    <button class="btn btn-primary add-to-cart-btn" 
+                            data-product-id="{{ product.id }}">
+                        Добавить в корзину
+                    </button>
+                {% else %}
+                    <button class="btn btn-secondary" disabled>Нет в наличии</button>
+                {% endif %}
+            </div>
+
+            <div class="product-meta">
+                <p><strong>Артикул:</strong> {{ product.sku }}</p>
+                <p><strong>На складе:</strong> {{ product.quantity }} шт.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-description">
+        <h2>Описание</h2>
+        <p>{{ product.description }}</p>
+    </div>
+
+    <!-- Похожие товары (можно добавить позже) -->
+    <div class="related-products">
+        <h2>Смотрите также</h2>
+        <div class="products-grid">
+            <!-- Здесь могут быть похожие товары -->
+        </div>
+    </div>
+</div>
+
+<!-- Подключаем скрипты -->
+<script src="/static/js/cookies.js"></script>
+<script src="/static/js/cart.js"></script>
+<script>
+  const quantityInput = document.getElementById('quantity');
+
+  quantityInput.addEventListener('change', function() {
+    const max = parseInt(this.max);
+    const min = parseInt(this.min);
+    let value = parseInt(this.value) || min; // Если ввели не число, ставим min
+
+    if (value > max) {
+      value = max;
+    } else if (value < min) {
+      value = min;
+    }
+
+    this.value = value;
+  });
+</script>
+<script>
+    // Инициализация корзины при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function() {
+        window.cartManager = new CartManager();
+    });
+</script>
+{% endblock %}
